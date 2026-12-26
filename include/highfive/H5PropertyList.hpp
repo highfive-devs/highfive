@@ -714,7 +714,9 @@ class AttributePhaseChange {
     unsigned _min_dense;
 };
 
-#if H5_VERSION_GE(1, 10, 0)
+// HDF5 introduced H5Pset_file_locking in 1.10.7 and 1.12.1 on the respective branches.
+#if H5_VERSION_GE(1, 12, 1) || (H5_VERS_MINOR == 10 && H5_VERSION_GE(1, 10, 7))
+#define HIGHFIVE_HAS_FILE_LOCKING 1
 ///
 /// \brief Set locking FileAccessProps
 ///

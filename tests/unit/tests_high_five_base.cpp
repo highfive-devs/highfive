@@ -1273,11 +1273,16 @@ TEST_CASE("AttributePhaseChange") {
     }
 }
 
-#if H5_VERSION_GE(1, 10, 1)
+#ifdef HIGHFIVE_HAS_FILE_LOCKING
 TEST_CASE("FileAccessProps-FileLocking") {
     auto fapl = HighFive::FileAccessProps::Default();
-    fapl.add(HighFive::FileLocking(false, false));
-    HighFive::File file("openmodes.h5", HighFive::File::ReadOnly, fapl);
+    fapl.add(HighFive::FileLocking(false, true));
+
+    hbool_t use_file_locking = true;
+    hbool_t ignore_when_disabled = false;
+    REQUIRE(H5Pget_file_locking(fapl.getId(), &use_file_locking, &ignore_when_disabled) >= 0);
+    CHECK_FALSE(use_file_locking);
+    CHECK(ignore_when_disabled);
 }
 #endif
 
