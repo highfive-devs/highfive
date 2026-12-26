@@ -22,15 +22,15 @@ if(HDF5_IS_PARALLEL)
   target_link_libraries(tests_parallel_bin HighFive HighFiveWarnings Catch2::Catch2)
   target_link_libraries(tests_parallel_bin HighFiveOptionalDependencies)
 
-  # We need to patch in a call to `mpirun` or equivalent when using
-  # parallel tests. Somehow, this is not foreseen in Catch2, modify the
-  # test detection script and fail if the execution method needs updating.
+  # Add mpiexec only to the registered test command, where Catch2 puts
+  # the executor on its own line. Running discovery on multiple ranks can
+  # overwrite the JSON listing or report duplicate test names.
   set(original_catch_script "${_CATCH_DISCOVER_TESTS_SCRIPT}")
   set(patched_catch_script "${CMAKE_CURRENT_BINARY_DIR}/patched_catch_test_discovery.cmake")
   file(READ "${original_catch_script}" original_catch_script_contents)
   string(REGEX REPLACE
-         "(add_command\\(add_test.*TEST_EXECUTOR})"
-         "\\1 ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} 2"
+         "(\n[ \t]+[$]{_TEST_EXECUTOR})([ \t\r]*\n)"
+         "\\1 \"${MPIEXEC_EXECUTABLE}\" ${MPIEXEC_NUMPROC_FLAG} 2\\2"
          modified_catch_script_contents
          "${original_catch_script_contents}")
   if(original_catch_script_contents STREQUAL modified_catch_script_contents)
